@@ -23,10 +23,10 @@ def _split_data(x_data, y_data=None, train_ratio=0, split_type='uniform'):
         y_neg = y_data[~pos_idx]
         train_pos = int(train_ratio * x_pos.shape[0])
         train_neg = int(train_ratio * x_neg.shape[0])
-        x_train = np.hstack([x_pos[0:train_pos], x_neg[0:train_neg]])
-        y_train = np.hstack([y_pos[0:train_pos], y_neg[0:train_neg]])
-        x_test = np.hstack([x_pos[train_pos:], x_neg[train_neg:]])
-        y_test = np.hstack([y_pos[train_pos:], y_neg[train_neg:]])
+        x_train = np.concatenate([x_pos[0:train_pos], x_neg[0:train_neg]], axis=0)
+        y_train = np.concatenate([y_pos[0:train_pos], y_neg[0:train_neg]], axis=0)
+        x_test = np.concatenate([x_pos[train_pos:], x_neg[train_neg:]], axis=0)
+        y_test = np.concatenate([y_pos[train_pos:], y_neg[train_neg:]], axis=0)
     elif split_type == 'sequential':
         num_train = int(train_ratio * x_data.shape[0])
         x_train = x_data[0:num_train]
