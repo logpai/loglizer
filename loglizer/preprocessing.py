@@ -17,6 +17,15 @@ from itertools import compress
 
 
 
+def _sigmoid_nonzero(counts):
+    # Dense event counts can be integers. Writing sigmoid values back to
+    # that array would truncate them, and DataFrame views may be read-only.
+    result = counts.astype(float, copy=True)
+    nonzero = result != 0
+    result[nonzero] = expit(result[nonzero])
+    return result
+
+
 class FeatureExtractor(object):
 
     def __init__(self):
@@ -75,7 +84,7 @@ class FeatureExtractor(object):
             self.mean_vec = mean_vec.reshape(1, num_event)
             X = X - np.tile(self.mean_vec, (num_instance, 1))
         elif self.normalization == 'sigmoid':
-            X[X != 0] = expit(X[X != 0])
+            X = _sigmoid_nonzero(X)
         X_new = X
         
         print('Train data shape: {}-by-{}\n'.format(X_new.shape[0], X_new.shape[1])) 
@@ -115,7 +124,7 @@ class FeatureExtractor(object):
         if self.normalization == 'zero-mean':
             X = X - np.tile(self.mean_vec, (num_instance, 1))
         elif self.normalization == 'sigmoid':
-            X[X != 0] = expit(X[X != 0])
+            X = _sigmoid_nonzero(X)
         X_new = X
 
         print('Test data shape: {}-by-{}\n'.format(X_new.shape[0], X_new.shape[1])) 
